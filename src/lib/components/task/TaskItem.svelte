@@ -468,7 +468,7 @@
 				<!-- svelte-ignore a11y_no_static_element_interactions -->
 				<div
 					onclick={handleNotesClick}
-					class="text-xs text-gray-600 dark:text-gray-400 mt-2 ml-5 prose prose-sm max-w-none touch-manipulation"
+					class="text-xs text-gray-600 dark:text-gray-400 mt-2 ml-5 prose prose-sm dark:prose-invert max-w-none touch-manipulation"
 					use:enableCheckboxes
 				>
 					{@html renderedNotes}
