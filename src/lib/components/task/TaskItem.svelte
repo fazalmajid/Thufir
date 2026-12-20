@@ -8,6 +8,7 @@
 	import { tick } from 'svelte';
 	import DateInput from '#lib/components/ui/DateInput.svelte';
 	import { dragHandle } from 'svelte-dnd-action';
+	import { continueList } from '#lib/utils/markdownList.js';
 
 	interface Props {
 		task: Task;
@@ -195,6 +196,22 @@
 		} else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
 			e.preventDefault();
 			saveEditing();
+		} else if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+			const ta = e.currentTarget as HTMLTextAreaElement;
+			if (ta.selectionStart !== ta.selectionEnd) return;
+			const cont = continueList(ta.value, ta.selectionStart);
+			if (!cont) return;
+			e.preventDefault();
+			if (cont.insert === null) {
+				ta.setSelectionRange(cont.lineStart, ta.selectionStart);
+				if (!document.execCommand('delete')) {
+					ta.setRangeText('', cont.lineStart, ta.selectionStart, 'end');
+					ta.dispatchEvent(new Event('input', { bubbles: true }));
+				}
+			} else if (!document.execCommand('insertText', false, cont.insert)) {
+				ta.setRangeText(cont.insert, ta.selectionStart, ta.selectionEnd, 'end');
+				ta.dispatchEvent(new Event('input', { bubbles: true }));
+			}
 		}
 	}
 
